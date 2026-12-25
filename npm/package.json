@@ -1,6 +1,6 @@
 {
   "name": "llm-crawler-audit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Model Context Protocol (MCP) server for AI & LLM crawler readiness via NPX. Audits robots.txt for AI bots, validates /llms.txt, and verifies markdown mirror content negotiation.",
   "main": "bin/index.js",
   "bin": {

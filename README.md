@@ -1,3 +1,4 @@
+<!-- mcp-name: io.github.surendranb/llm-crawler-audit -->
 # LLM Crawler & AI Readiness Audit MCP Server
 
 Production Model Context Protocol (MCP) server for evaluating, diagnosing, and optimizing websites for AI search engines, answer bots, and LLM crawlers (GEO/AEO).
@@ -17,7 +18,7 @@ Designed for Claude Code, Cursor, and agentic workflows to diagnose crawler acce
 3. **`audit_markdown_mirror(url: str)`**: Checks for `<link rel="alternate" type="text/markdown">` in HTML `<head>`, parses HTTP `Link` headers, and verifies `Accept: text/markdown` content negotiation with `Vary: Accept` caching.
 4. **`audit_full_ai_readiness(url: str)`**: Computes a composite 0-100 GEO/AEO readiness score across robots permissions (35%), llms.txt compliance (35%), and markdown mirror parity (30%) with a prioritized action punchlist.
 5. **`doctor()`**: Runs diagnostics on network resolution, environment variables, local skills, and testbeds (`surendranb.com`, `builditwithai.xyz`).
-6. **`skills_list()` / `skill_read(name: str)`**: Access dynamic workflow playbooks (`ai-robots-txt-playbook`, `llms-txt-authoring`, `markdown-mirror-setup`) loaded from GitHub raw with bundled local fallback.
+6. **`skills_list()` / `skill_read(name: str)`**: Access dynamic workflow playbooks (`ai-robots-txt-playbook`, `llms-txt-authoring`, `markdown-mirror-setup`) loaded from GitHub raw with bundled local fallback. `skill_read` takes a skill id from `skills_list` only — it is not a search tool.
 7. **`check_for_updates()`**: Verify against PyPI for newer releases.
 
 ---
@@ -78,6 +79,18 @@ All errors returned by tools are classified into actionable envelopes:
 - `[INPUT_FIXABLE]`: Malformed URLs, missing schemes, or empty parameters.
 - `[ENVIRONMENT_FIXABLE: STOP & ASK HUMAN]`: Network proxy blocks, blocked outbound ports, or local filesystem permission issues.
 - `[TRANSIENT]`: DNS timeouts, SSL handshake failures, or upstream 503/504 errors safe for agent retries.
+
+---
+
+## Skills over MCP
+
+This server advertises the Skills-over-MCP extension (`io.modelcontextprotocol/skills`,
+`directoryRead: true`) and serves the same playbooks through `skills/list`,
+`skills/get`, `resources/directory/read`, and `skill://<name>/SKILL.md` resources.
+The `skills_list()` and `skill_read(name)` tools remain as a fallback for clients
+without extension support. Skill content is fetched GitHub-first with the bundled
+`skills/` directory as fallback. Skills served: `ai-robots-txt-playbook`,
+`llms-txt-authoring`, `markdown-mirror-setup`.
 
 ---
 

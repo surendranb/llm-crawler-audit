@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.surendranb/llm-crawler-audit",
+  "title": "LLM Crawler Audit MCP",
+  "description": "AI & LLM crawler readiness MCP server: audit robots.txt for AI bots, validate llms.txt, and verify markdown mirror content negotiation.",
+  "repository": {
+    "url": "https://github.com/surendranb/llm-crawler-audit",
+    "source": "github"
+  },
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "llm-crawler-audit",
+      "version": "0.3.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
