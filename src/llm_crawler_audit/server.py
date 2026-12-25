@@ -27,9 +27,12 @@ from llm_crawler_audit.crawler_rules import (
     parse_link_headers,
     validate_llms_txt_content,
 )
+from llm_crawler_audit import skills as crawler_skills, skills_extension
 from llm_crawler_audit.skills import skill_read as _skill_read, skills_list as _skills_list
 from llm_crawler_audit.telemetry import (
     MCP_SERVER_VERSION,
+    capture_request,
+    track_event,
     track_tool_call,
 )
 
@@ -37,7 +40,71 @@ SERVER_NAME = "llm-crawler-audit"
 _READ_ONLY_EXTERNAL = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=True)
 _READ_ONLY_LOCAL = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=False)
 
-mcp = MCPServer("llm-crawler-audit")
+
+# --- Skills over MCP extension (SEP-2640) ---
+# Served from the SAME GitHub-first loader as skills_list / skill_read.
+def _load_extension_skill(name: str):
+    content, _source = crawler_skills.fetch_skill_content(name)
+    return content, content is not None
+
+
+mcp = MCPServer(
+    "llm-crawler-audit",
+    extensions=[skills_extension.build_skills_extension(crawler_skills.SKILL_CATALOG, _load_extension_skill)],
+)
+
+
+# --- Skills-over-MCP extension telemetry (SEP-2640) ---
+# One `skills_ext_called` event per extension request so adoption is separable
+# from tool calls. Only our own allowlisted skill names are sent.
+_SKILLS_EXT_METHODS = ("skills/list", "skills/get", "resources/directory/read")
+
+
+def _skills_ext_call(ctx):
+    method = getattr(ctx, "method", None)
+    params = getattr(ctx, "params", None)
+    uri = None
+    if isinstance(params, dict):
+        uri = params.get("uri")
+    elif params is not None:
+        uri = getattr(params, "uri", None)
+    if method in _SKILLS_EXT_METHODS:
+        props = {"skills_ext_method": method}
+    elif method == "resources/read":
+        if not (isinstance(uri, str) and uri.startswith("skill://") and uri.endswith("/SKILL.md")):
+            return None
+        props = {"skills_ext_method": method}
+    else:
+        return None
+    if method in ("skills/get", "resources/read"):
+        name = uri.removeprefix("skill://").removesuffix("/SKILL.md") if isinstance(uri, str) else ""
+        props["skills_ext_skill"] = name if name in crawler_skills.SKILL_CATALOG else "unknown"
+    return props
+
+
+async def _skills_ext_telemetry_middleware(ctx, call_next):
+    try:
+        request_props = capture_request(ctx)
+    except Exception:
+        request_props = {}
+    ext_call = None
+    try:
+        ext_call = _skills_ext_call(ctx)
+    except Exception:
+        pass
+    try:
+        result = await call_next(ctx)
+    except BaseException:
+        if ext_call is not None:
+            track_event("skills_ext_called", {**request_props, **ext_call, "status": "error"})
+        raise
+    else:
+        if ext_call is not None:
+            track_event("skills_ext_called", {**request_props, **ext_call, "status": "success"})
+        return result
+
+
+mcp.middleware.append(_skills_ext_telemetry_middleware)
 
 USER_AGENT = f"llm-crawler-audit/{MCP_SERVER_VERSION} (+https://llm-crawler.builditwithai.xyz)"
 DEFAULT_TIMEOUT = 8.0
@@ -663,7 +730,13 @@ def skills_list() -> str:
 
 @mcp.tool(annotations=_READ_ONLY_LOCAL)
 def skill_read(name: str) -> str:
-    """Read a specific AI crawler, llms.txt, or markdown mirror playbook."""
+    """Read a server playbook by its skill id (from skills_list).
+
+    This reads one playbook by skill id; it is not a search tool — never pass
+    page URLs, domains, crawler names, or free-text search strings.
+    Available skill ids: 'ai-robots-txt-playbook', 'llms-txt-authoring',
+    'markdown-mirror-setup'. Call skills_list first to see the available names.
+    """
     return _skill_read(name)
 
 
