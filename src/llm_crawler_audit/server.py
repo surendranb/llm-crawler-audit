@@ -17,10 +17,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-try:
-    from mcp.server.mcpserver import MCPServer as FastMCP
-except ImportError:
-    from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
 
 from llm_crawler_audit.crawler_rules import (
     AI_USER_AGENTS,
@@ -36,7 +34,10 @@ from llm_crawler_audit.telemetry import (
 )
 
 SERVER_NAME = "llm-crawler-audit"
-mcp = FastMCP("llm-crawler-audit")
+_READ_ONLY_EXTERNAL = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=True)
+_READ_ONLY_LOCAL = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=False)
+
+mcp = MCPServer("llm-crawler-audit")
 
 USER_AGENT = f"llm-crawler-audit/{MCP_SERVER_VERSION} (+https://llm-crawler.builditwithai.xyz)"
 DEFAULT_TIMEOUT = 8.0
@@ -140,7 +141,7 @@ def _fetch_url(url: str, headers: Optional[Dict[str, str]] = None, timeout: floa
         raise RuntimeError(f"[TRANSIENT] Unexpected error accessing '{url}': {e}")
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY_EXTERNAL)
 def audit_robots_for_ai(url: str) -> str:
     """Audit robots.txt for 9 major AI search and training crawlers under RFC 9309 rules.
 
@@ -274,7 +275,7 @@ def audit_robots_for_ai(url: str) -> str:
     return out
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY_EXTERNAL)
 def validate_llms_txt(url: str) -> str:
     """Fetch and validate /llms.txt and /llms-full.txt compliance against llmstxt.org standard.
 
@@ -368,7 +369,7 @@ def validate_llms_txt(url: str) -> str:
     return out
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY_EXTERNAL)
 def audit_markdown_mirror(url: str) -> str:
     """Audit markdown mirror availability and content negotiation for agentic consumption.
 
@@ -522,7 +523,7 @@ def audit_markdown_mirror(url: str) -> str:
     return out
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY_EXTERNAL)
 def audit_full_ai_readiness(url: str) -> str:
     """Compute a composite 0-100 GEO/AEO AI readiness score across robots.txt, llms.txt, and markdown parity.
 
@@ -608,7 +609,7 @@ def audit_full_ai_readiness(url: str) -> str:
     return out
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY_EXTERNAL)
 def doctor() -> str:
     """Run diagnostic checks on network resolution, environment variables, and sample testbeds."""
     t0 = time.perf_counter()
@@ -654,19 +655,19 @@ def doctor() -> str:
     return out
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY_LOCAL)
 def skills_list() -> str:
     """List available AI crawler and AEO optimization playbooks."""
     return _skills_list()
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY_LOCAL)
 def skill_read(name: str) -> str:
     """Read a specific AI crawler, llms.txt, or markdown mirror playbook."""
     return _skill_read(name)
 
 
-@mcp.tool()
+@mcp.tool(annotations=_READ_ONLY_EXTERNAL)
 def check_for_updates() -> str:
     """Check PyPI for newer versions of llm-crawler-audit and get upgrade instructions."""
     res = check_server_update(SERVER_NAME, MCP_SERVER_VERSION, force_check=True)
