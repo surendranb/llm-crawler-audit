@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">LLM Crawler Audit</title>
+  <desc id="desc">A document with a magnifying glass and check mark.</desc>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F766E"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <rect x="13" y="13" width="102" height="102" rx="24" fill="url(#tile)"/>
+  <rect x="34" y="28" width="52" height="44" rx="7" fill="#FFFFFF"/>
+  <rect x="42" y="38" width="30" height="5" rx="2.5" fill="#1D4ED8"/>
+  <rect x="42" y="49" width="36" height="5" rx="2.5" fill="#0F766E"/>
+  <rect x="42" y="60" width="22" height="5" rx="2.5" fill="#0F766E"/>
+  <circle cx="83" cy="86" r="20" fill="#FFFFFF"/>
+  <circle cx="83" cy="86" r="13" fill="#0F766E"/>
+  <path d="M77 86.5l4.2 4.2 8-8.6" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

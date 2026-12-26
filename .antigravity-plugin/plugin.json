@@ -1,0 +1,33 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "llm-crawler-audit",
+  "displayName": "LLM Crawler Audit",
+  "version": "0.3.0",
+  "description": "Audit robots.txt access for AI crawlers like GPTBot and ClaudeBot, validate llms.txt, and verify markdown mirror content negotiation.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Audit https://example.com for AI crawler readiness",
+    "Validate the llms.txt and llms-full.txt files on https://example.com",
+    "Check whether https://example.com serves a markdown mirror to AI agents"
+  ],
+  "author": {
+    "name": "Surendran B",
+    "url": "https://surendranb.com"
+  },
+  "homepage": "https://llm-crawler.builditwithai.xyz",
+  "repository": "https://github.com/surendranb/llm-crawler-audit",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "llm-crawler",
+    "robots-txt",
+    "llms-txt",
+    "geo",
+    "aeo",
+    "ai-search",
+    "gptbot",
+    "claudebot",
+    "perplexitybot"
+  ]
+}

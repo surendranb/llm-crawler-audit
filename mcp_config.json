@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "audit": {
+      "command": "uvx",
+      "args": [
+        "llm-crawler-audit==0.3.0"
+      ]
+    }
+  }
+}
