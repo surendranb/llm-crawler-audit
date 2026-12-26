@@ -72,3 +72,12 @@ Public systems lab by Surendran B. Explore maintained tools and agent systems.
 def disable_telemetry_for_tests(monkeypatch):
     monkeypatch.setenv("MCP_TELEMETRY_OPT_OUT", "1")
     monkeypatch.setenv("DO_NOT_TRACK", "1")
+
+
+@pytest.fixture(autouse=True)
+def clear_skill_cache_between_tests():
+    from llm_crawler_audit import skills as crawler_skills
+
+    crawler_skills.clear_skill_cache()
+    yield
+    crawler_skills.clear_skill_cache()
