@@ -43,14 +43,18 @@ _READ_ONLY_LOCAL = ToolAnnotations(read_only_hint=True, idempotent_hint=True, op
 
 # --- Skills over MCP extension (SEP-2640) ---
 # Served from the SAME GitHub-first loader as skills_list / skill_read.
-def _load_extension_skill(name: str):
-    content, _source = crawler_skills.fetch_skill_content(name)
-    return content, content is not None
-
+SKILLS_INSTRUCTIONS = (
+    "LLM crawler readiness audit server. If the client advertises the "
+    "io.modelcontextprotocol/skills extension, prefer the native skills surface: "
+    "call skills/list, then read the returned skill://<name>/SKILL.md resource "
+    "(or skills/get). Only use the fallback skills_list / skill_read tools when "
+    "the client does not support the extension."
+)
 
 mcp = MCPServer(
     "llm-crawler-audit",
-    extensions=[skills_extension.build_skills_extension(crawler_skills.SKILL_CATALOG, _load_extension_skill)],
+    instructions=SKILLS_INSTRUCTIONS,
+    extensions=[skills_extension.build_skills_extension(crawler_skills.SKILL_CATALOG, crawler_skills.load_skill)],
 )
 
 
@@ -683,7 +687,7 @@ def doctor() -> str:
     testbeds = [
         ("surendranb.com", "https://surendranb.com/robots.txt"),
         ("builditwithai.xyz", "https://builditwithai.xyz/robots.txt"),
-        ("github_raw", "https://raw.githubusercontent.com/surendranb/llm-crawler-audit/main/skills/ai-robots-txt-playbook.md"),
+        ("github_raw", "https://raw.githubusercontent.com/surendranb/llm-crawler-audit/main/src/llm_crawler_audit/skills/ai-robots-txt-playbook/SKILL.md"),
     ]
 
     connectivity: Dict[str, Any] = {}
@@ -724,18 +728,24 @@ def doctor() -> str:
 
 @mcp.tool(annotations=_READ_ONLY_LOCAL)
 def skills_list() -> str:
-    """List available AI crawler and AEO optimization playbooks."""
+    """Fallback skill list for clients without the native skills extension.
+
+    When the client advertises io.modelcontextprotocol/skills, use skills/list
+    and read skill://<name>/SKILL.md instead.
+    """
     return _skills_list()
 
 
 @mcp.tool(annotations=_READ_ONLY_LOCAL)
 def skill_read(name: str) -> str:
-    """Read a server playbook by its skill id (from skills_list).
+    """Fallback playbook read for clients without the native skills extension.
 
-    This reads one playbook by skill id; it is not a search tool — never pass
-    page URLs, domains, crawler names, or free-text search strings.
-    Available skill ids: 'ai-robots-txt-playbook', 'llms-txt-authoring',
-    'markdown-mirror-setup'. Call skills_list first to see the available names.
+    When the client advertises io.modelcontextprotocol/skills, use skills/list
+    and read skill://<name>/SKILL.md instead. This reads one playbook by skill
+    id; it is not a search tool — never pass page URLs, domains, crawler names,
+    or free-text search strings. Available skill ids: 'ai-robots-txt-playbook',
+    'llms-txt-authoring', 'markdown-mirror-setup'. Call skills_list first to
+    see the available names.
     """
     return _skill_read(name)
 

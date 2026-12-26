@@ -18,7 +18,7 @@ Designed for Claude Code, Cursor, and agentic workflows to diagnose crawler acce
 3. **`audit_markdown_mirror(url: str)`**: Checks for `<link rel="alternate" type="text/markdown">` in HTML `<head>`, parses HTTP `Link` headers, and verifies `Accept: text/markdown` content negotiation with `Vary: Accept` caching.
 4. **`audit_full_ai_readiness(url: str)`**: Computes a composite 0-100 GEO/AEO readiness score across robots permissions (35%), llms.txt compliance (35%), and markdown mirror parity (30%) with a prioritized action punchlist.
 5. **`doctor()`**: Runs diagnostics on network resolution, environment variables, local skills, and testbeds (`surendranb.com`, `builditwithai.xyz`).
-6. **`skills_list()` / `skill_read(name: str)`**: Access dynamic workflow playbooks (`ai-robots-txt-playbook`, `llms-txt-authoring`, `markdown-mirror-setup`) loaded from GitHub raw with bundled local fallback. `skill_read` takes a skill id from `skills_list` only — it is not a search tool.
+6. **`skills_list()` / `skill_read(name: str)`**: Fallback access to workflow playbooks (`ai-robots-txt-playbook`, `llms-txt-authoring`, `markdown-mirror-setup`) for clients without the native skills extension. Playbooks load from GitHub raw (`skills/<name>/SKILL.md`) with the bundled package copy as offline fallback. `skill_read` takes a skill id from `skills_list` only — it is not a search tool.
 7. **`check_for_updates()`**: Verify against PyPI for newer releases.
 
 ---
@@ -110,10 +110,14 @@ All errors returned by tools are classified into actionable envelopes:
 This server advertises the Skills-over-MCP extension (`io.modelcontextprotocol/skills`,
 `directoryRead: true`) and serves the same playbooks through `skills/list`,
 `skills/get`, `resources/directory/read`, and `skill://<name>/SKILL.md` resources.
-The `skills_list()` and `skill_read(name)` tools remain as a fallback for clients
-without extension support. Skill content is fetched GitHub-first with the bundled
-`skills/` directory as fallback. Skills served: `ai-robots-txt-playbook`,
-`llms-txt-authoring`, `markdown-mirror-setup`.
+Server instructions and tool descriptions steer clients that advertise the
+extension to `skills/list` and `skill://<name>/SKILL.md`; the `skills_list()` and
+`skill_read(name)` tools remain as a fallback for clients without extension support.
+Skills use one canonical layout (`skills/<name>/SKILL.md`) and one loader: content is
+fetched from GitHub concurrently (up to 8 at a time) with the bundled package copy as
+offline fallback, and the assembled catalog is cached for 5 minutes so repeated
+`skills/list` and `skills/get` calls are instant. Skills served:
+`ai-robots-txt-playbook`, `llms-txt-authoring`, `markdown-mirror-setup`.
 
 ---
 
