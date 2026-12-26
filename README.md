@@ -71,6 +71,29 @@ Add under **Settings > Features > MCP**:
 - **Type**: `command`
 - **Command**: `uvx llm-crawler-audit`
 
+### Google Antigravity
+
+This repository ships an Antigravity plugin bundle (`.antigravity-plugin/plugin.json` + `mcp_config.json`):
+
+```bash
+agy plugin install https://github.com/surendranb/llm-crawler-audit
+```
+
+Or add the server to `~/.gemini/config/mcp_config.json` manually:
+
+```json
+{
+  "mcpServers": {
+    "llm-crawler-audit": {
+      "command": "uvx",
+      "args": ["llm-crawler-audit==0.3.0"]
+    }
+  }
+}
+```
+
+The server needs no API keys. Optional telemetry opt-out (`DO_NOT_TRACK=1` or `MCP_TELEMETRY_OPT_OUT=1`) can be set under `env`.
+
 ---
 
 ## Error Classification & Absorption
