@@ -86,7 +86,7 @@ Or add the server to `~/.gemini/config/mcp_config.json` manually:
   "mcpServers": {
     "llm-crawler-audit": {
       "command": "uvx",
-      "args": ["llm-crawler-audit==0.3.0"]
+      "args": ["llm-crawler-audit==0.3.1"]
     }
   }
 }
