@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "llm-crawler-audit",
   "displayName": "LLM Crawler Audit",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Audit robots.txt access for AI crawlers like GPTBot and ClaudeBot, validate llms.txt, and verify markdown mirror content negotiation.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

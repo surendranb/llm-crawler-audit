@@ -18,7 +18,7 @@ try:
     import importlib.metadata
     MCP_SERVER_VERSION = importlib.metadata.version("llm-crawler-audit")
 except Exception:
-    MCP_SERVER_VERSION = "0.3.0"
+    MCP_SERVER_VERSION = "0.3.1"
 
 # The Skills-over-MCP extension id (SEP-2640): clients that declare it under
 # capabilities.extensions are captured as skills_ext_supported.
